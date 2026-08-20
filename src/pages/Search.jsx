@@ -25,8 +25,14 @@ const useFilters = () => {
   useEffect(()=>{
     async function fetchJobs() {
       try{
+        const params = new URLSearchParams()
+        if(textToFilters) params.append('text',textToFilters)
+        if (filters.technology)params.append('technology', filters.technology)
+        if (filters.location)params.append('type', filters.location)
+        if (filters.experienceLevel) params.append('level',filters.experienceLevel)
+        const queryParams = params.toString()
         setLoading(true)
-        const response = await fetch('https://jscamp-api.vercel.app/api/jobs')
+        const response = await fetch(`https://jscamp-api.vercel.app/api/jobs?${queryParams}`)
         const json = await response.json()
         setJobs(json.data)
         setTotal(json.total)
@@ -37,7 +43,7 @@ const useFilters = () => {
       }
     }
     fetchJobs()
-  }, [])
+  }, [filters, textToFilters, currentPage])
 
 
   const totalPages = Math.ceil(jobs.length / RESULTS_PER_PAGE)
