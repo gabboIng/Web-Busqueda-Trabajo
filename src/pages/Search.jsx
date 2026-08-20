@@ -3,12 +3,12 @@ import { useState , useEffect } from 'react'
 import Pagination from '../components/pagination'
 import SearchFormSection from '../components/SearchFormSection'
 import JobsListings from '../components/JobsListings'
-import jobsData from '../data.json'
 
 
-const RESULTS_PER_PEAGE = 5
 
-export function SearchPage() {
+const RESULTS_PER_PAGE = 5
+
+const useFilters = () => {
   const [filters,setFilters]=useState({
     technology: '',
     location:'',
@@ -17,26 +17,33 @@ export function SearchPage() {
   const[textToFilters,setTextToFilter] = useState('')
   const [currentPage,setCurrentPage] = useState(1)
 
-  const jobsFilteredByFilters = jobsData.filter(job => {
-    return (
-      (filters.technology === '' || job.data.technology === filters.technology) &&
-      (filters.location === '' || job.data.modalidad === filters.location) &&
-      (filters.experienceLevel === '' || job.data.nivel === filters.experienceLevel)
-    )
-  })
+  
+  const [jobs,setJobs] = useState([])
+  const [total,setTotal] = useState(0)
+  const [loading,setLoading] = useState(true)
 
-  const jobsWithTextFilter = textToFilters === ''
-  ? jobsFilteredByFilters
-  : jobsFilteredByFilters.filter (job => {
-    return job.titulo.toLocaleLowerCase().includes(textToFilters.toLowerCase())
-  })
+  useEffect(()=>{
+    async function fetchJobs() {
+      try{
+        setLoading(true)
+        const response = await fetch('https://jscamp-api.vercel.app/api/jobs')
+        const json = await response.json()
+        setJobs(json.data)
+        setTotal(json.total)
+      } catch (error){
+        console.error('Error fetching jobs :',error)
+      }finally{
+        setLoading(false)
+      }
+    }
+    fetchJobs()
+  }, [])
 
-  const totalPage = Math.ceil(jobsWithTextFilter.length / RESULTS_PER_PEAGE)
 
-  const pageResults = jobsWithTextFilter.slice(
-    (currentPage -1) * RESULTS_PER_PEAGE , // PAGIANA 1 -> 0 , PAGINA 2-5
-    currentPage * RESULTS_PER_PEAGE // PAGINA 1 -> 5 , PAGIAN 2->10
-  )
+  const totalPages = Math.ceil(jobs.length / RESULTS_PER_PAGE)
+
+
+ 
   const handlePageChange = (page) => {
     console.log('Cambiando la pagina:', page)
     setCurrentPage(page)
@@ -52,17 +59,42 @@ export function SearchPage() {
     setCurrentPage(1)
   }
 
+  return{
+    loading,
+    jobs,
+    total,
+    totalPages,
+    currentPage,
+    handlePageChange,
+    handleSearch,
+    handleTextFilter
+  }
+}
+
+export function SearchPage() {
+  
+  const {
+    currentPage,
+    jobs,
+    total,
+    loading,
+    totalPages,
+    handlePageChange,
+    handleSearch,
+    handleTextFilter
+  } = useFilters()
+
   useEffect(() => {
-    document.title=`Resultados : ${jobsWithTextFilter.length},Pagina ${currentPage} -DevJobs`
-  },[jobsWithTextFilter,currentPage])
+    document.title=`Resultados : ${total},Pagina ${currentPage} -DevJobs`
+  },[total,currentPage])
 
   return ( 
     <main>
       <SearchFormSection onSearch={handleSearch} onTextFilter={handleTextFilter}/>  
 
       <section>
-        <JobsListings jobs ={pageResults}/>
-        <Pagination currentPage={currentPage} totalPages={totalPage} onPageChange={handlePageChange}/>
+        <JobsListings jobs ={jobs}/>
+        <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange}/>
       </section>
       
     </main>
