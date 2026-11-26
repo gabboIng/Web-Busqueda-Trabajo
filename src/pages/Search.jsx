@@ -1,5 +1,4 @@
 import { useState , useEffect } from 'react'
-import { ClipLoader } from 'react-spinners'
 import Pagination from '../components/pagination'
 import SearchFormSection from '../components/SearchFormSection'
 import JobsListings from '../components/JobsListings'
@@ -22,6 +21,7 @@ const useFilters = () => {
   const [jobs,setJobs] = useState([])
   const [total,setTotal] = useState(0)
   const [loading,setLoading] = useState(true)
+  const [error,setError] = useState(null)
   useEffect(() => {
   setCurrentPage(1)
   },[textToFilters,filters.location,filters.technology, filters.experienceLevel])
@@ -30,6 +30,7 @@ const useFilters = () => {
     async function fetchJobs() {
       try{
         setLoading(true)
+        setError(null)
         const params = new URLSearchParams()
         if(textToFilters) params.append('text',textToFilters)
         if (filters.technology)params.append('technology', filters.technology)
@@ -46,6 +47,7 @@ const useFilters = () => {
         setTotal(json.total)
       } catch (error){
         console.error('Error fetching jobs :',error)
+        setError(error)
       }finally{
         setLoading(false)
       }
@@ -93,6 +95,7 @@ const useFilters = () => {
 
   return{
     loading,
+    error,
     jobs,
     total,
     totalPages,
@@ -113,6 +116,7 @@ export function SearchPage() {
     jobs,
     total,
     loading,
+    error,
     filters,
     totalPages,
     handlePageChange,
@@ -122,16 +126,22 @@ export function SearchPage() {
     hasActiveFilters
   } = useFilters()
 
-  useEffect(() => {
-    document.title=`Resultados : ${total},Pagina ${currentPage} -DevJobs`
-  },[total,currentPage])
-
+  
+   const getTitle = () => {
+     if (loading) return 'Cargando empleos...'
+     if (error) return 'Error al cargar empleos'
+     if (total === 0) return 'No se encontraron empleos'
+     return `${total} empleos encontrados - Página ${currentPage} - DevJobs`
+   }
   return ( 
     <main>
+      <title>{getTitle()}</title>
+      
+      <meta name="description" content="Listado con empleos y filtros para encontrar el trabajo de tus sueños."></meta>
       <SearchFormSection onSearch={handleSearch} onTextFilter={handleTextFilter}
       onClearFilters={handleClearFilters} hasActiveFilters={hasActiveFilters} filters={filters}
       />  
-
+    
       <section>
         {loading ? (
           <LoadingSpinner/>

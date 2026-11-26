@@ -6,6 +6,7 @@ const {form,errors,handleChange,handleSubmit}=useContactForm()
 
   return (
     <div className={style.contact}>
+      <title>Contacto - DevJobs</title>
       <div>
         <h1>Hablemos!</h1>
       <p>¿Tienes alguna pregunta? Contáctanos.</p>

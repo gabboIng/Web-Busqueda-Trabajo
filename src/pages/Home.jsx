@@ -25,6 +25,7 @@ const handleSearch = (event) =>{
 
     return (
     <main>
+        <title>DevJobs - Inicio</title>
         <section>
         <img src="./background.webp" width="200" />
 

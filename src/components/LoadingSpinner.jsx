@@ -1,10 +1,9 @@
-import { ClipLoader } from "react-spinners";
 import styles from './LoadingSpinner.module.css'
 
 export function LoadingSpinner(){
     return (
         <div className={styles.container}>
-         <ClipLoader color="#2563eb" size ={111} />
+         <div className={styles.spinner} />
          <p>Cargando</p>
         </div>
     )
