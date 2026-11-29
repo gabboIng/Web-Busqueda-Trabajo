@@ -1,42 +1,62 @@
-import { useState } from "react"
-import { useId } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 
 
-const useSearchForm = ({idTechnology, idLocation, idExperienceLevel, onSearch, onTextFilter}) => {
+const useSearchForm = ({idText, idTechnology, idLocation, idExperienceLevel, onSearch, onTextFilter, onClearFilters}) => {
   const [searchText,setSearchText] =  useState("")
-  const handleFilterChange = (event) => {
-    const formData = new FormData(event.target.form)
-    const updatedFilters = {
-      technology : formData.get(idTechnology),
-      location : formData.get(idLocation),
-      experienceLevel : formData.get(idExperienceLevel)
-    }
-    onSearch(updatedFilters)
+  const textTimerRef = useRef(null)
+  const pendingTextRef = useRef(null)
+
+  useEffect(() => () => clearTimeout(textTimerRef.current), [])
+
+  const flushPendingText = () => {
+    if (pendingTextRef.current === null) return
+    clearTimeout(textTimerRef.current)
+    textTimerRef.current = null
+    onTextFilter(pendingTextRef.current)
+    pendingTextRef.current = null
   }
-  const handleSubmit = (event) => {
-      event.preventDefault()
-      const formData = new FormData(event.currentTarget)
 
-      const filters = {
-        technology : formData.get(idTechnology),
-        location:formData.get(idLocation),
-        experienceLevel:formData.get(idExperienceLevel)
-      }
-      onSearch(filters)
-    }
-
-
-    const handleTextChange = (event) => {
+  const handleFormEvent = (event) => {
+    // Texto: se muestra al instante mientras el filtro se retrasa.
+    if (event.type !== 'submit' && event.target.name === idText) {
       const text = event.target.value
       setSearchText(text)
-      onTextFilter(text)
+      pendingTextRef.current = text
+      // Inicio del debounce: cada tecla reinicia el contador de 500 ms.
+      clearTimeout(textTimerRef.current)
+      textTimerRef.current = setTimeout(flushPendingText, 500)
+      return
     }
-    return {
-      searchText,
-      handleSubmit,
-      handleTextChange,
-      handleFilterChange
-    }
+
+    // Aplica lo escrito antes de filtrar para no perderlo si no pasaron los 500 ms.
+    flushPendingText()
+
+    // Filtros: submit y change de los selects comparten esta lectura del formulario.
+    if (event.type === 'submit') event.preventDefault()
+
+    const form = event.currentTarget.form ?? event.currentTarget // select -> su form; submit -> el propio form
+    const formData = new FormData(form)
+
+    onSearch({
+      technology : formData.get(idTechnology),
+      location:formData.get(idLocation),
+      experienceLevel:formData.get(idExperienceLevel)
+    })
+  }
+
+  const handleClear = () => {
+    // Cancela el texto pendiente para que no reaparezca después de limpiar.
+    clearTimeout(textTimerRef.current)
+    pendingTextRef.current = null
+    setSearchText("")
+    onClearFilters()
+  }
+
+  return {
+    searchText,
+    handleFormEvent,
+    handleClear
+  }
 }
 export function SearchFormSection ({onTextFilter,onSearch,onClearFilters,hasActiveFilters, filters}){
     const idText = useId()
@@ -44,14 +64,14 @@ export function SearchFormSection ({onTextFilter,onSearch,onClearFilters,hasActi
     const idLocation = useId()
     const idExperienceLevel = useId()
 
-    const {searchText,handleSubmit,handleTextChange, handleFilterChange} = useSearchForm({idTechnology,idLocation,
-      idExperienceLevel, onSearch,onTextFilter })
+    const {searchText,handleFormEvent,handleClear} = useSearchForm({idText,idTechnology,idLocation,
+      idExperienceLevel, onSearch,onTextFilter,onClearFilters })
 
     return <section className="jobs-search">
         <h1>Encuentra tu próximo trabajo</h1>
         <p>Explora miles de oportunidades en el sector tecnológico.</p>
 
-        <form className="search-form" onSubmit={handleSubmit}  role="search">
+        <form className="search-form" onSubmit={handleFormEvent}  role="search">
           <div className="search-bar">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
               stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"
@@ -62,11 +82,11 @@ export function SearchFormSection ({onTextFilter,onSearch,onClearFilters,hasActi
             </svg>
 
             <input name={idText} id="buscador"  type="text" placeholder="Buscar trabajos, empresas o habilidades"
-            onChange={handleTextChange} value={searchText}/>
+            onChange={handleFormEvent} value={searchText}/>
           </div>
 
           <div className="search-filters">
-            <select name={idTechnology} id="filter-technology" value={filters.technology} onChange={handleFilterChange}>
+            <select name={idTechnology} id="filter-technology" value={filters.technology} onChange={handleFormEvent}>
               <option value="">Tecnología</option>
               <option value="javascript">JavaScript</option>
               <option value="python">Python</option>
@@ -75,7 +95,7 @@ export function SearchFormSection ({onTextFilter,onSearch,onClearFilters,hasActi
               <option value="nodejs">Node.js</option>
             </select>
 
-            <select name={idLocation} id="location" value={filters.location} onChange={handleFilterChange}>
+            <select name={idLocation} id="location" value={filters.location} onChange={handleFormEvent}>
               <option value="">Ubicación</option>
               <option value="remoto">Remoto</option>
               <option value="cdmx">Ciudad de México</option>
@@ -84,7 +104,7 @@ export function SearchFormSection ({onTextFilter,onSearch,onClearFilters,hasActi
               <option value="barcelona">Barcelona</option>
             </select>
 
-            <select name={idExperienceLevel} id="experience-level" value={filters.experienceLevel} onChange={handleFilterChange}>
+            <select name={idExperienceLevel} id="experience-level" value={filters.experienceLevel} onChange={handleFormEvent}>
               <option value="">Nivel de experiencia</option>
               <option value="junior">Junior</option>
               <option value="mid-level">Mid-level</option>
@@ -92,7 +112,7 @@ export function SearchFormSection ({onTextFilter,onSearch,onClearFilters,hasActi
               <option value="lead">Lead</option>
             </select>
             {hasActiveFilters && (
-              <button type="button" onClick={onClearFilters} className="clear-filters-btn">
+              <button type="button" onClick={handleClear} className="clear-filters-btn">
                 Limpiar filtros
               </button>
             )}
