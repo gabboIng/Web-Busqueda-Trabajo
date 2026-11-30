@@ -1,12 +1,21 @@
-import { useEffect, useId, useRef, useState } from "react"
+import { useEffect, useId, useRef } from "react"
 
 
-const useSearchForm = ({idText, idTechnology, idLocation, idExperienceLevel, onSearch, onTextFilter, onClearFilters}) => {
-  const [searchText,setSearchText] =  useState("")
+const useSearchForm = ({idText, idTechnology, idLocation, idExperienceLevel, searchText, onSearchTextChange, onSearch, onTextFilter, onClearFilters}) => {
   const textTimerRef = useRef(null)
   const pendingTextRef = useRef(null)
+  const lastTypedTextRef = useRef(searchText)
 
   useEffect(() => () => clearTimeout(textTimerRef.current), [])
+
+  // Si la URL cambia el texto (atrás/adelante), cancela el debounce pendiente.
+  useEffect(() => {
+    if (searchText === lastTypedTextRef.current) return
+    clearTimeout(textTimerRef.current)
+    textTimerRef.current = null
+    pendingTextRef.current = null
+    lastTypedTextRef.current = searchText
+  }, [searchText])
 
   const flushPendingText = () => {
     if (pendingTextRef.current === null) return
@@ -20,7 +29,8 @@ const useSearchForm = ({idText, idTechnology, idLocation, idExperienceLevel, onS
     // Texto: se muestra al instante mientras el filtro se retrasa.
     if (event.type !== 'submit' && event.target.name === idText) {
       const text = event.target.value
-      setSearchText(text)
+      lastTypedTextRef.current = text
+      onSearchTextChange(text)
       pendingTextRef.current = text
       // Inicio del debounce: cada tecla reinicia el contador de 500 ms.
       clearTimeout(textTimerRef.current)
@@ -48,24 +58,23 @@ const useSearchForm = ({idText, idTechnology, idLocation, idExperienceLevel, onS
     // Cancela el texto pendiente para que no reaparezca después de limpiar.
     clearTimeout(textTimerRef.current)
     pendingTextRef.current = null
-    setSearchText("")
+    onSearchTextChange("")
     onClearFilters()
   }
 
   return {
-    searchText,
     handleFormEvent,
     handleClear
   }
 }
-export function SearchFormSection ({onTextFilter,onSearch,onClearFilters,hasActiveFilters, filters}){
+export function SearchFormSection ({searchText,onSearchTextChange,onTextFilter,onSearch,onClearFilters,hasActiveFilters, filters}){
     const idText = useId()
     const idTechnology = useId()
     const idLocation = useId()
     const idExperienceLevel = useId()
 
-    const {searchText,handleFormEvent,handleClear} = useSearchForm({idText,idTechnology,idLocation,
-      idExperienceLevel, onSearch,onTextFilter,onClearFilters })
+    const {handleFormEvent,handleClear} = useSearchForm({idText,idTechnology,idLocation,
+      idExperienceLevel, searchText,onSearchTextChange,onSearch,onTextFilter,onClearFilters })
 
     return <section className="jobs-search">
         <h1>Encuentra tu próximo trabajo</h1>

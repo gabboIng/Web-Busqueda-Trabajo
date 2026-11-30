@@ -1,10 +1,15 @@
-import { useState, useEffect } from "react"
+import { useCallback, useEffect, useState } from "react"
+
+const getLocation = () => ({
+  pathname: window.location.pathname,
+  search: window.location.search
+})
 
 export function useRouter(){
-  const [currentPath, setCurrentPath] = useState(window.location.pathname)
+  const [location, setLocation] = useState(getLocation)
    useEffect(() => {
     const handleLocationChange = () => {
-      setCurrentPath(window.location.pathname)
+      setLocation(getLocation())
     }
     window.addEventListener('popstate',handleLocationChange)
     return () => {
@@ -12,13 +17,14 @@ export function useRouter(){
     }
   }, [])
 
-  function navigateTo (path){
+  const navigateTo = useCallback((path) => {
     window.history.pushState({},'',path)
-     window.dispatchEvent(new PopStateEvent('popstate'))
-  }
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  }, [])
 
   return{
-    currentPath,
+    currentPath: location.pathname,
+    currentSearch: location.search,
     navigateTo
   }
 
