@@ -1,10 +1,11 @@
+import { Routes, Route } from 'react-router'
 import Header from './components/Header'
 import Footer from './components/footer'
 import { HomePage } from './pages/Home'
 import { SearchPage } from './pages/Search'
-import { NotFoundPage } from './pages/404'
-import { useRouter } from './hooks/useRouter'
-import { Route } from './components/Route'
+import {NotFoundPage} from './pages/404'
+
+
 import { Contact } from './pages/Contact'
 
 
@@ -14,9 +15,12 @@ function App() {
   return (
     <div>
       <Header/>
-      <Route path="/" component={HomePage} />
-      <Route path ="/search" component={SearchPage}/>
-      <Route path="/contact" component={Contact} />
+      <Routes>
+      <Route path="/" element={<HomePage/>} />
+      <Route path ="/search" element={<SearchPage/>}/>
+      <Route path="/contact" element={<Contact/>} />
+      <Route path="*"  element={<NotFoundPage/>}/>
+      </Routes>
      <Footer/>
     </div>
   )
