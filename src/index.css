@@ -23,6 +23,8 @@
   --shadow: rgba(0, 0, 0, 0.3);
   --input-bg: #1e293b;
   --hsla-example: hsla(210, 100%, 56%, 1);
+  --content-max: 800px;
+  --content-padding: clamp(1rem, 4vw, 2.5rem);
 }
 
 
@@ -136,6 +138,10 @@ header {
   }
 }
 
+.site-header {
+  padding-inline: max(var(--content-padding), calc((100% - var(--content-max)) / 2));
+}
+
 /* Navegación del header a otras páginas */
 nav {
   align-items: center;
@@ -176,6 +182,7 @@ main > section:nth-child(1) {
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  padding-inline: max(var(--content-padding), calc((100% - var(--content-max)) / 2));
 
   h1 {
     padding-top: 36px;
@@ -266,7 +273,7 @@ button {
 
 /* Features Section */
 main > section:nth-child(2) {
-  padding-inline: 1rem;
+  padding-inline: max(var(--content-padding), calc((100% - var(--content-max)) / 2));
   background-color: var(--background);
   padding-top: 2rem;
 
@@ -284,7 +291,7 @@ main > section:nth-child(2) {
   }
 
   & > div {
-    max-width: 1280px;
+    max-width: var(--content-max);
     margin: 0 auto;
   }
 }
@@ -349,6 +356,10 @@ footer {
   }
 }
 
+.site-footer {
+  padding-inline: max(var(--content-padding), calc((100% - var(--content-max)) / 2));
+}
+
 article {
   background-color: var(--card-bg);
   padding: 2rem;
@@ -405,7 +416,7 @@ article {
 
   form {
     width: 100%;
-    max-width: 1280px;
+    max-width: 56rem;
   }
 
   form div {
@@ -415,38 +426,16 @@ article {
   }
 }
 
+.title-search {
+  width: min(100%, 56rem);
+  margin-inline: auto;
+}
+
 .jobs-listings {
-  border: 1px solid rgba(255, 255, 255, .3);
-  border-radius: 1rem;
-
-  .job-listing-card {
-    background: none;
-    box-shadow: none;
-    border-radius: 0;
-    border-bottom: 1px solid rgba(255, 255, 255, .3);
-    margin: 0;
-
-    display: flex; /* valor original */
-    align-items: start;
-    gap: 1rem;
-
-    &.is-hidden {
-      display: none;
-    }
-
-    small {
-      font-size: .875rem;
-      opacity: .75;
-    }
-
-    p {
-      margin-top: 0.5rem
-    }
-
-    &:last-child {
-      border-bottom: none;
-    }
-  }
+  display: grid;
+  gap: 1rem;
+  width: min(100%, 56rem);
+  margin-inline: auto;
 }
 
 .button-apply-job {

@@ -1,7 +1,7 @@
 import { Link } from "./link"
 
 function Header(){
-    return <header>
+    return <header className="site-header">
     <Link href="/" style={{textDecoration:'none'}}>
       <h1 style={{color:'white'}}>
         <svg fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"

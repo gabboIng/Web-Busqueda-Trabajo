@@ -1,5 +1,5 @@
 function Footer(){
-     return <footer>
+     return <footer className="site-footer">
       <small>&copy; 2025 DevJobs. Todos los derechos reservados.</small>
     </footer>
 }

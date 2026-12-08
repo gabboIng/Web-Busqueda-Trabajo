@@ -88,8 +88,9 @@ export const JobsDetail = () => {
           <p>{job.empresa}</p>
           <p>{job.ubicacion}</p>
         </div>
-        <button className={styles.applyButton}>Aplicar a esta oferta</button>
       </header>
+        <button className={styles.applyButton}>Aplicar Ahora</button>
+
       <JobSection
         title="Descripción del puesto"
         content={job.content?.description ?? job.descripcion}
