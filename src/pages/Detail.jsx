@@ -82,22 +82,34 @@ export const JobsDetail = () => {
         <span className={styles.breadcrumbSeparator}>/</span>
         <span className={styles.breadcrumbCurrent}>{job.titulo}</span>
       </nav>
-      <header className={styles.header}>
-        <h1 className={styles.title}>{job.titulo}</h1>
-        <div className={styles.meta}>
-          <p>{job.empresa}</p>
-          <p>{job.ubicacion}</p>
-        </div>
-      </header>
-        <button className={styles.applyButton}>Aplicar Ahora</button>
 
-      <JobSection
-        title="Descripción del puesto"
-        content={job.content?.description ?? job.descripcion}
-      />
-      <JobSection title="Responsabilidades" content={job.content?.responsibilities} />
-      <JobSection title="Requisitos" content={job.content?.requirements} />
-      <JobSection title="Acerca de la empresa" content={job.content?.about} />
+      <div className={styles.panel}>
+        <header className={styles.header}>
+          <div className={styles.headerInfo}>
+            <h1 className={styles.title}>{job.titulo}</h1>
+            <p className={styles.meta}>
+              {job.empresa} · {job.ubicacion}
+            </p>
+          </div>
+          <button type="button" className={styles.applyButton}>
+            Aplicar ahora
+          </button>
+        </header>
+
+        <JobSection
+          title="Descripción del puesto"
+          content={job.content?.description ?? job.descripcion}
+        />
+        <JobSection title="Responsabilidades" content={job.content?.responsibilities} />
+        <JobSection title="Requisitos" content={job.content?.requirements} />
+        <JobSection title="Acerca de la empresa" content={job.content?.about} />
+
+        <footer className={styles.actions}>
+          <button type="button" className={styles.applyButton}>
+            Aplicar ahora
+          </button>
+        </footer>
+      </div>
     </div>
   )
 }

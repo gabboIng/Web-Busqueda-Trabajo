@@ -122,10 +122,11 @@ h1 + p {
 }
 
 /* Header */
-header {
+.site-header {
   border-bottom: 1px solid var(--border);
   background: var(--background);
-  padding: .5rem 1rem;
+  padding-block: .5rem;
+  padding-inline: max(var(--content-padding), calc((100% - var(--content-max)) / 2));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -138,12 +139,8 @@ header {
   }
 }
 
-.site-header {
-  padding-inline: max(var(--content-padding), calc((100% - var(--content-max)) / 2));
-}
-
 /* Navegación del header a otras páginas */
-nav {
+.site-header nav {
   align-items: center;
   gap: 1rem;
   display: flex;
@@ -162,7 +159,7 @@ nav {
 }
 
 /* Botones del Header */
-header div a {
+.site-header div a {
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
   background-color: #334155;
@@ -278,6 +275,10 @@ main > section:nth-child(2) {
   padding-top: 2rem;
 
   & > header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
     gap: 2px;
     flex-direction: column;
 
@@ -314,7 +315,8 @@ main > section:nth-child(2) > div > div:first-child > p {
 main > section:nth-child(2) footer {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px
+  gap: 16px;
+  text-align: center;
 }
 
 /* Feature Cards */
@@ -344,20 +346,17 @@ main > section:nth-child(2) footer {
 } */
 
 /* Footer */
-footer {
+.site-footer {
   background-color: var(--background);
   border-top: 1px solid var(--border);
   text-align: center;
-  padding: 16px;
+  padding-block: 16px;
+  padding-inline: max(var(--content-padding), calc((100% - var(--content-max)) / 2));
 
   small {
     color: var(--text-muted);
     font-size: 0.875rem;
   }
-}
-
-.site-footer {
-  padding-inline: max(var(--content-padding), calc((100% - var(--content-max)) / 2));
 }
 
 article {

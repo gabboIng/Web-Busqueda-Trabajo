@@ -1,14 +1,15 @@
-/* pages/JobDetail.module.css */
 .container {
-  padding-block: 2rem;
+  padding-block: 2rem 3rem;
   padding-inline: var(--content-padding);
-  max-width: 64rem;
+  max-width: 56rem;
   margin: 0 auto;
 }
 
 .loading,
 .error {
-  padding-block: 5rem;
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 5rem var(--content-padding);
   text-align: center;
 }
 
@@ -24,7 +25,7 @@
 }
 
 .errorButton {
-  color: #09f;
+  color: var(--primary-light);
   background: none;
   border: none;
   cursor: pointer;
@@ -36,9 +37,11 @@
 }
 
 .breadcrumb {
+  display: flex;
+  align-items: center;
   font-size: 0.875rem;
   color: var(--text-muted);
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 }
 
 .breadcrumbButton {
@@ -61,45 +64,75 @@
 
 .breadcrumbCurrent {
   color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel {
+  background: rgba(30, 41, 59, 0.55);
+  background: color-mix(in srgb, var(--card-bg) 55%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: clamp(1.5rem, 4vw, 2rem);
+  box-shadow: 0 1px 3px var(--shadow);
 }
 
 .header {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
   margin-bottom: 2rem;
 }
 
+.headerInfo {
+  flex: 1;
+  min-width: 0;
+}
+
 .title {
-  font-size: 2.25rem;
+  display: block;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
   font-weight: bold;
   color: var(--text-primary);
-  margin-bottom: 1rem;
+  margin: 0;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .meta {
-  font-size: 1.25rem;
-  color: var(--text-secondary);
+  font-size: 1.125rem;
+  color: var(--text-muted);
+  margin: 0.25rem 0 0;
 }
 
 .applyButton {
   width: 100%;
-  background: #09f;
+  background: var(--primary-light);
   color: white;
   border: none;
-  font-weight: 600;
-  padding: 0.75rem 2rem;
+  font-weight: 700;
+  padding: 0.75rem 1.5rem;
   border-radius: 0.5rem;
-  margin-bottom: 3rem;
-  transition: background 0.2s;
+  box-shadow: 0 8px 20px rgba(0, 153, 255, 0.25);
+  transition: background 0.2s, transform 0.2s;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .applyButton:hover {
-  background: #0088e6;
+  background: var(--primary-hover);
+}
+
+.applyButton:active {
+  transform: scale(0.98);
 }
 
 .applyButton:disabled {
   background: #666;
   cursor: not-allowed;
   opacity: 0.6;
+  box-shadow: none;
 }
 
 .applyButton:disabled:hover {
@@ -107,13 +140,19 @@
 }
 
 @media (min-width: 640px) {
+  .header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
   .applyButton {
     width: auto;
   }
 }
 
 .section {
-  margin-bottom: 3rem;
+  margin-bottom: 2rem;
 }
 
 .sectionTitle {
@@ -125,4 +164,62 @@
 
 .sectionContent {
   color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.sectionContent p {
+  margin: 0;
+}
+
+.sectionContent p + p {
+  margin-top: 1rem;
+}
+
+.sectionContent ul {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sectionContent li {
+  position: relative;
+  padding-left: 1.75rem;
+}
+
+.sectionContent li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 0.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid var(--primary-light);
+  border-radius: 50%;
+  color: var(--primary-light);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 1.5rem;
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.actions .applyButton {
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .actions .applyButton {
+    width: auto;
+  }
 }
