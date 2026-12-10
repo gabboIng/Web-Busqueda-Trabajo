@@ -1,211 +1,133 @@
-import { useState , useEffect } from 'react'
+import { useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router'
 import Pagination from '../components/pagination'
 import SearchFormSection from '../components/SearchFormSection'
 import JobsListings from '../components/JobsListings'
 import { LoadingSpinner } from '../components/LoadingSpinner'
-import { useRouter } from '../hooks/useRouter'
-
-
 
 const RESULTS_PER_PAGE = 5
 
-const readFiltersFromUrl = (search = window.location.search) => {
-  const params = new URLSearchParams(search)
-  const page = Number(params.get('page'))
+export function SearchPage() {
+  const [params, setParams] = useSearchParams()
+  const [jobs, setJobs] = useState([])
+  const [total, setTotal] = useState(0)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
 
-  return {
-    filters: {
-      technology: params.get('technology') ?? '',
-      location: params.get('location') ?? '',
-      experienceLevel: params.get('experienceLevel') ?? ''
-    },
-    textToFilters: params.get('text') ?? '',
-    currentPage: Number.isInteger(page) && page > 0 ? page : 1
+  const filters = {
+    technology: params.get('technology') ?? '',
+    location: params.get('location') ?? '',
+    experienceLevel: params.get('experienceLevel') ?? '',
   }
-}
-
-const areFiltersEqual = (a, b) =>
-  a.technology === b.technology &&
-  a.location === b.location &&
-  a.experienceLevel === b.experienceLevel
-
-const useFilters = () => {
-  const { currentPath, navigateTo } = useRouter()
-  const [initialUrlState] = useState(() => readFiltersFromUrl())
-  const [filters,setFilters]=useState(initialUrlState.filters)
-  const[textToFilters,setTextToFilter] = useState(initialUrlState.textToFilters)
-  const [searchText,setSearchText] = useState(initialUrlState.textToFilters)
-  const [currentPage,setCurrentPage] = useState(initialUrlState.currentPage)
-
-  
-  const [jobs,setJobs] = useState([])
-  const [total,setTotal] = useState(0)
-  const [loading,setLoading] = useState(true)
-  const [error,setError] = useState(null)
+  const textToFilters = params.get('text') ?? ''
+  const currentPage = Math.max(1, Number(params.get('page') || 1))
+  const [searchText, setSearchText] = useState(textToFilters)
 
   useEffect(() => {
-    const syncFromUrl = () => {
-      const nextState = readFiltersFromUrl()
-
-      setFilters(prev => areFiltersEqual(prev, nextState.filters) ? prev : nextState.filters)
-      setTextToFilter(prev => prev === nextState.textToFilters ? prev : nextState.textToFilters)
-      setSearchText(prev => prev === nextState.textToFilters ? prev : nextState.textToFilters)
-      setCurrentPage(prev => prev === nextState.currentPage ? prev : nextState.currentPage)
+    const syncTextFromUrl = () => {
+      setSearchText(new URLSearchParams(window.location.search).get('text') ?? '')
     }
 
-    window.addEventListener('popstate', syncFromUrl)
-    return () => window.removeEventListener('popstate', syncFromUrl)
+    window.addEventListener('popstate', syncTextFromUrl)
+    return () => window.removeEventListener('popstate', syncTextFromUrl)
   }, [])
 
-  useEffect(()=>{
+  useEffect(() => {
+    const controller = new AbortController()
+
     async function fetchJobs() {
-      try{
+      try {
         setLoading(true)
         setError(null)
-        const params = new URLSearchParams()
-        if(textToFilters) params.append('text',textToFilters)
-        if (filters.technology)params.append('technology', filters.technology)
-        if (filters.location)params.append('type', filters.location)
-        if (filters.experienceLevel) params.append('level',filters.experienceLevel)
-        const offset = (currentPage -1) * RESULTS_PER_PAGE
-        params.append('limit', RESULTS_PER_PAGE)
-        params.append('offset', offset)
-        const queryParams = params.toString()
-        
-        const response = await fetch(`https://jscamp-api.vercel.app/api/jobs?${queryParams}`)
+        const queryParams = new URLSearchParams()
+        if (textToFilters) queryParams.set('text', textToFilters)
+        if (filters.technology) queryParams.set('technology', filters.technology)
+        if (filters.location) queryParams.set('type', filters.location)
+        if (filters.experienceLevel) queryParams.set('level', filters.experienceLevel)
+        queryParams.set('limit', RESULTS_PER_PAGE)
+        queryParams.set('offset', (currentPage - 1) * RESULTS_PER_PAGE)
+
+        const response = await fetch(`https://jscamp-api.vercel.app/api/jobs?${queryParams}`, {
+          signal: controller.signal,
+        })
         const json = await response.json()
         setJobs(json.data)
         setTotal(json.total)
-      } catch (error){
-        console.error('Error fetching jobs :',error)
+      } catch (error) {
+        if (error.name === 'AbortError') return
+        console.error('Error fetching jobs :', error)
         setError(error)
-      }finally{
-        setLoading(false)
+      } finally {
+        if (!controller.signal.aborted) setLoading(false)
       }
     }
+
     fetchJobs()
-  }, [filters, textToFilters, currentPage])
+    return () => controller.abort()
+  }, [textToFilters, filters.technology, filters.location, filters.experienceLevel, currentPage])
 
-  const updateUrl = (nextFilters, nextText, nextPage) => {
-    const params = new URLSearchParams()
-    if (nextText) params.set('text', nextText)
-    if (nextFilters.technology) params.set('technology', nextFilters.technology)
-    if (nextFilters.location) params.set('location', nextFilters.location)
-    if (nextFilters.experienceLevel) params.set('experienceLevel', nextFilters.experienceLevel)
-    if (nextPage > 1) params.set('page', String(nextPage))
-    const paramsString = params.toString()
-    navigateTo(paramsString ? `${currentPath}?${paramsString}` : currentPath)
+  const setFilterParams = (changes) => {
+    const next = new URLSearchParams(params)
+    Object.entries(changes).forEach(([key, value]) => {
+      if (value) next.set(key, String(value))
+      else next.delete(key)
+    })
+    next.delete('page')
+    setParams(next)
   }
-
-  const totalPages = Math.ceil(total / RESULTS_PER_PAGE)
 
   const handlePageChange = (page) => {
-    setCurrentPage(page)
-    updateUrl(filters, textToFilters, page)
+    const next = new URLSearchParams(params)
+    if (page > 1) next.set('page', String(page))
+    else next.delete('page')
+    setParams(next)
   }
 
-  const handleSearch = (nextFilters) =>{
-    setFilters(nextFilters)
-    setCurrentPage(1)
-    updateUrl(nextFilters, textToFilters, 1)
-  }
-
-  const handleTextFilter = (newTextToFilters) => {
-    setTextToFilter(newTextToFilters)
-    setCurrentPage(1)
-    updateUrl(filters, newTextToFilters, 1)
-  }
-
-  const handleSearchTextChange = (text) => {
-    setSearchText(text)
-  }
-
-  const handleClearFilters = ()=>{
-    const emptyFilters = {
-      technology: '',
-      location:'',
-      experienceLevel:''
-    }
-    setFilters(emptyFilters)
-    setTextToFilter('')
+  const handleSearch = (nextFilters) => setFilterParams(nextFilters)
+  const handleTextFilter = (newText) => setFilterParams({ text: newText })
+  const handleSearchTextChange = (text) => setSearchText(text)
+  const handleClearFilters = () => {
     setSearchText('')
-    setCurrentPage(1)
-    navigateTo(currentPath)
+    setParams({})
   }
 
-  const hasActiveFilters =
-  textToFilters !== '' ||
-  filters.technology !== '' ||
-  filters.location !== '' ||
-  filters.experienceLevel !== ''
+  const hasActiveFilters = Boolean(
+    textToFilters || filters.technology || filters.location || filters.experienceLevel
+  )
+  const totalPages = Math.ceil(total / RESULTS_PER_PAGE)
 
-  return{
-    loading,
-    error,
-    jobs,
-    total,
-    totalPages,
-    currentPage,
-    filters,
-    searchText,
-    handleSearchTextChange,
-    handlePageChange,
-    handleSearch,
-    handleTextFilter,
-    handleClearFilters,
-    hasActiveFilters
+  const getTitle = () => {
+    if (loading) return 'Cargando empleos...'
+    if (error) return 'Error al cargar empleos'
+    if (total === 0) return 'No se encontraron empleos'
+    return `${total} empleos encontrados - Página ${currentPage} - DevJobs`
   }
-}
 
-export function SearchPage() {
-  
-  const {
-    currentPage,
-    jobs,
-    total,
-    loading,
-    error,
-    filters,
-    searchText,
-    handleSearchTextChange,
-    totalPages,
-    handlePageChange,
-    handleSearch,
-    handleTextFilter,
-    handleClearFilters,
-    hasActiveFilters
-  } = useFilters()
-
-  
-   const getTitle = () => {
-     if (loading) return 'Cargando empleos...'
-     if (error) return 'Error al cargar empleos'
-     if (total === 0) return 'No se encontraron empleos'
-     return `${total} empleos encontrados - Página ${currentPage} - DevJobs`
-   }
-  return ( 
+  return (
     <main>
       <title>{getTitle()}</title>
-      
-      <meta name="description" content="Listado con empleos y filtros para encontrar el trabajo de tus sueños."></meta>
-      <SearchFormSection searchText={searchText} onSearchTextChange={handleSearchTextChange}
-      onSearch={handleSearch} onTextFilter={handleTextFilter}
-      onClearFilters={handleClearFilters} hasActiveFilters={hasActiveFilters} filters={filters}
-      />  
-    
+
+      <meta name="description" content="Listado con empleos y filtros para encontrar el trabajo de tus sueños." />
+      <SearchFormSection
+        searchText={searchText}
+        onSearchTextChange={handleSearchTextChange}
+        onSearch={handleSearch}
+        onTextFilter={handleTextFilter}
+        onClearFilters={handleClearFilters}
+        hasActiveFilters={hasActiveFilters}
+        filters={filters}
+      />
+
       <section>
         {loading ? (
-          <LoadingSpinner/>
+          <LoadingSpinner />
         ) : (
           <>
-        <JobsListings jobs ={jobs}/>
-        <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange}/>
-        </>
+            <JobsListings jobs={jobs} />
+            <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={handlePageChange} />
+          </>
         )}
       </section>
-      
     </main>
   )
 }
-
-

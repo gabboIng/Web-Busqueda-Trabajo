@@ -1,6 +1,10 @@
+function getCurrentYear() {
+  return new Date().getFullYear()
+}
+
 function Footer(){
      return <footer className="site-footer">
-      <small>&copy; 2025 DevJobs. Todos los derechos reservados.</small>
+      <small>&copy; {getCurrentYear()} DevJobs. Todos los derechos reservados.</small>
     </footer>
 }
 
