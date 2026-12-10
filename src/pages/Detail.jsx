@@ -16,7 +16,7 @@ const  JobSection = ({ title, content }) => {
   )
 }
 
-export  const JobsDetail = () => {
+const JobsDetail = () => {
   const { id: jobId } = useParams()
   const navigate = useNavigate()
   const [job, setJob] = useState(null)
@@ -113,3 +113,5 @@ export  const JobsDetail = () => {
     </div>
   )
 }
+
+export default JobsDetail
