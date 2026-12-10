@@ -7,7 +7,7 @@ import { LoadingSpinner } from '../components/LoadingSpinner'
 
 const RESULTS_PER_PAGE = 5
 
-export function SearchPage() {
+export default function SearchPage() {
   const [params, setParams] = useSearchParams()
   const [jobs, setJobs] = useState([])
   const [total, setTotal] = useState(0)

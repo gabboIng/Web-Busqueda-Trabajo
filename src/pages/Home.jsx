@@ -1,5 +1,5 @@
 import { useRouter } from "../hooks/useRouter"
-export function HomePage (){
+export default function HomePage (){
 
 const {navigateTo} = useRouter()
 const handleSearch = (event) =>{

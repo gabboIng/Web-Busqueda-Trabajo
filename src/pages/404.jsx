@@ -1,4 +1,4 @@
-export function NotFoundPage (){
+export default function NotFoundPage (){
     return (
         <main>
             <title>Página no encontrada - DevJobs</title>

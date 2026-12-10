@@ -1,6 +1,6 @@
 import { useContactForm } from "../hooks/useContactForm"
 import style from '../components/Contact.module.css'
-export function Contact() {
+export default function Contact() {
 const {form,errors,handleChange,handleSubmit}=useContactForm()
 
 

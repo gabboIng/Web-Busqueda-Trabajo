@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router'
 import snarkdown from 'snarkdown'
 import styles from './Detail.module.css'
 
-const JobSection = ({ title, content }) => {
+const  JobSection = ({ title, content }) => {
   const html = snarkdown(content ?? '')
   return (
     <section className={styles.section}>
@@ -16,7 +16,7 @@ const JobSection = ({ title, content }) => {
   )
 }
 
-export const JobsDetail = () => {
+export  const JobsDetail = () => {
   const { id: jobId } = useParams()
   const navigate = useNavigate()
   const [job, setJob] = useState(null)
