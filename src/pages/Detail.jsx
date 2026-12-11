@@ -2,9 +2,16 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router'
 import snarkdown from 'snarkdown'
 import styles from './Detail.module.css'
+import { CompanyIcon, LocationIcon, SalaryIcon } from '../components/icons'
 
-const  JobSection = ({ title, content }) => {
-  const html = snarkdown(content ?? '')
+const toArray = (value) => {
+  if (!value) return []
+  return Array.isArray(value) ? value : [value]
+}
+
+const JobSection = ({ title, content }) => {
+  if (!content) return null
+  const html = snarkdown(content)
   return (
     <section className={styles.section}>
       <h2 className={styles.sectionTitle}>{title}</h2>
@@ -55,8 +62,18 @@ const JobsDetail = () => {
 
   if (loading) {
     return (
-      <div className={styles.loading}>
-        <p className={styles.loadingText}>Cargando oferta...</p>
+      <div className={styles.container} aria-busy="true">
+        <span className={styles.srOnly} role="status">
+          Cargando oferta...
+        </span>
+        <div className={styles.skeletonBreadcrumb} aria-hidden="true" />
+        <div className={styles.panel} aria-hidden="true">
+          <div className={styles.skeletonTitle} />
+          <div className={styles.skeletonMeta} />
+          <div className={styles.skeletonLine} />
+          <div className={styles.skeletonLine} />
+          <div className={styles.skeletonLineShort} />
+        </div>
       </div>
     )
   }
@@ -65,47 +82,99 @@ const JobsDetail = () => {
     return (
       <div className={styles.error}>
         <h1 className={styles.errorTitle}>Oferta no encontrada</h1>
-        <p>Puede que esta oferta haya caducado o que la URL no sea correcta.</p>
-        <button className={styles.errorButton} onClick={() => navigate('/search')}>
+        <p className={styles.errorText}>
+          Puede que esta oferta haya caducado o que la URL no sea correcta.
+        </p>
+        <button
+          type="button"
+          className={styles.errorButton}
+          onClick={() => navigate('/search')}
+        >
           Volver a la lista de empleos
         </button>
       </div>
     )
   }
 
+  const technologies = toArray(job.data?.technology)
+
   return (
     <div className={styles.container}>
-      <nav className={styles.breadcrumb}>
-        <button className={styles.breadcrumbButton} onClick={() => navigate('/search')}>
+      <nav className={styles.breadcrumb} aria-label="Migas de pan">
+        <button
+          type="button"
+          className={styles.breadcrumbButton}
+          onClick={() => navigate('/search')}
+        >
           Empleos
         </button>
-        <span className={styles.breadcrumbSeparator}>/</span>
+        <span className={styles.breadcrumbSeparator} aria-hidden="true">
+          /
+        </span>
         <span className={styles.breadcrumbCurrent}>{job.titulo}</span>
       </nav>
 
       <div className={styles.panel}>
         <header className={styles.header}>
           <div className={styles.headerInfo}>
-            <h1 className={styles.title}>{job.titulo}</h1>
-            <p className={styles.meta}>
-              {job.empresa} · {job.ubicacion}
-            </p>
+            <div className={styles.titleRow}>
+              <h1 className={styles.title}>{job.titulo}</h1>
+              {job.isNew && <span className={styles.badge}>Nuevo</span>}
+            </div>
+
+            <ul className={styles.metaList}>
+              {job.empresa && (
+                <li>
+                  <CompanyIcon />
+                  <span>{job.empresa}</span>
+                </li>
+              )}
+              {job.ubicacion && (
+                <li>
+                  <LocationIcon />
+                  <span>{job.ubicacion}</span>
+                </li>
+              )}
+              {job.salary && (
+                <li className={styles.salary}>
+                  <SalaryIcon />
+                  <span>{job.salary}</span>
+                </li>
+              )}
+            </ul>
+
+            {technologies.length > 0 && (
+              <ul className={styles.tags} aria-label="Tecnologías">
+                {technologies.map((tag) => (
+                  <li key={tag}>{tag}</li>
+                ))}
+              </ul>
+            )}
           </div>
-          <button type="button" className={styles.applyButton}>
+
+          <button
+            type="button"
+            className={styles.applyButton}
+            aria-label={`Aplicar a ${job.titulo}`}
+          >
             Aplicar ahora
           </button>
         </header>
 
         <JobSection
           title="Descripción del puesto"
-          content={job.content?.description ?? job.descripcion}
+          content={job.content?.description || job.descripcion}
         />
         <JobSection title="Responsabilidades" content={job.content?.responsibilities} />
         <JobSection title="Requisitos" content={job.content?.requirements} />
         <JobSection title="Acerca de la empresa" content={job.content?.about} />
 
         <footer className={styles.actions}>
-          <button type="button" className={styles.applyButton}>
+          <button
+            type="button"
+            className={styles.applyButton}
+            aria-label={`Aplicar a ${job.titulo}`}
+          >
             Aplicar ahora
           </button>
         </footer>

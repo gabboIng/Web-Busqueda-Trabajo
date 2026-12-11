@@ -1,11 +1,15 @@
 import { Link } from 'react-router'
+import { CompanyIcon, LocationIcon } from './icons'
 import styles from './JobCard.module.css'
+
 export function JobCard({ job }) {
   const technologies = job.data?.technology
     ? Array.isArray(job.data.technology)
       ? job.data.technology
       : [job.data.technology]
     : []
+  const visibleTechnologies = technologies.slice(0, 3)
+  const extraTechnologies = technologies.length - visibleTechnologies.length
 
   return (
     <Link
@@ -18,28 +22,34 @@ export function JobCard({ job }) {
           <h3 className={styles.title}>{job.titulo}</h3>
           {job.isNew && <span className={styles.badge}>Nuevo</span>}
         </div>
-        <div className={styles.meta}>
-          <p>
-            <span>🏢</span>
-            {job.empresa}
-          </p>
-          <p>
-            <span>📍</span>
-            {job.ubicacion}
-          </p>
-        </div>
-        {technologies.length > 0 && (
-          <div className={styles.tags}>
-            {technologies.map((tag) => (
-              <span key={tag} className={styles.tag}>
-                {tag}
-              </span>
+
+        <ul className={styles.meta} aria-label="Datos del empleo">
+          <li className={styles.metaItem}>
+            <CompanyIcon size={16} className={styles.metaIcon} />
+            <span>{job.empresa}</span>
+          </li>
+          <li className={styles.metaItem}>
+            <LocationIcon size={16} className={styles.metaIcon} />
+            <span>{job.ubicacion}</span>
+          </li>
+        </ul>
+
+        {visibleTechnologies.length > 0 && (
+          <ul className={styles.tags} aria-label="Tecnologías">
+            {visibleTechnologies.map((tag) => (
+              <li key={tag} className={styles.tag}>{tag}</li>
             ))}
-          </div>
+            {extraTechnologies > 0 && (
+              <li className={styles.tag} aria-label={`${extraTechnologies} tecnologías más`}>
+                +{extraTechnologies}
+              </li>
+            )}
+          </ul>
         )}
+
         <div className={styles.footer}>
           <span className={styles.salary}>{job.salary || 'Salario a convenir'}</span>
-          <span className={styles.viewMore}>Ver más →</span>
+          <span className={styles.viewMore}>Ver empleo</span>
         </div>
       </article>
     </Link>

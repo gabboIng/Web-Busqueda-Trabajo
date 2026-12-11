@@ -1,0 +1,252 @@
+.results {
+  padding-inline: var(--content-padding);
+  padding-bottom: 2rem;
+}
+
+.header {
+  width: min(100%, 56rem);
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-block: 1rem;
+}
+
+.title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.meta {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.filtersRow {
+  width: min(100%, 56rem);
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.filterChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.filterChip:hover {
+  border-color: var(--primary-light);
+  color: var(--text-primary);
+}
+
+.filterChip:focus-visible,
+.clearFilters:focus-visible,
+.actionButton:focus-visible,
+.secondaryButton:focus-visible {
+  outline: 2px solid var(--primary-light);
+  outline-offset: 2px;
+}
+
+.filterChipLabel {
+  color: var(--text-muted);
+}
+
+.chipClose {
+  font-size: 0.9rem;
+  line-height: 1;
+  color: var(--text-muted);
+}
+
+.clearFilters {
+  padding: 0.25rem 0.5rem;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  transition: color 0.2s;
+}
+
+.clearFilters:hover {
+  color: var(--primary-light);
+}
+
+.listings {
+  display: grid;
+  gap: 1rem;
+  width: min(100%, 56rem);
+  margin-inline: auto;
+}
+
+.state {
+  width: min(100%, 56rem);
+  margin-inline: auto;
+  padding: 3rem 1rem;
+  border: 1px dashed var(--border);
+  border-radius: 0.75rem;
+  text-align: center;
+}
+
+.stateTitle {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+  text-wrap: balance;
+}
+
+.stateText {
+  color: var(--text-muted);
+  margin-bottom: 1.25rem;
+}
+
+.actionButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.625rem 1.25rem;
+  background: var(--primary-hover);
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.actionButton:hover {
+  background: var(--primary-dark);
+}
+
+.secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.625rem 1.25rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.secondaryButton:hover {
+  border-color: var(--primary-light);
+  color: var(--text-primary);
+}
+
+.skeletonList {
+  display: grid;
+  gap: 1rem;
+  width: min(100%, 56rem);
+  margin-inline: auto;
+}
+
+.skeletonCard {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+.skeletonTitle,
+.skeletonLine,
+.skeletonLineShort {
+  background: var(--border);
+  border-radius: 0.375rem;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.skeletonTitle {
+  width: 55%;
+  height: 1.25rem;
+  margin-bottom: 0.9rem;
+}
+
+.skeletonLine {
+  height: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+
+.skeletonLineShort {
+  width: 40%;
+  height: 0.85rem;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (max-width: 600px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .state {
+    padding: 2rem 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filterChip,
+  .clearFilters,
+  .actionButton,
+  .secondaryButton {
+    transition: none;
+  }
+
+  .skeletonTitle,
+  .skeletonLine,
+  .skeletonLineShort {
+    animation: none;
+  }
+}
