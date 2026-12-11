@@ -126,7 +126,7 @@ h1 + p {
   border-bottom: 1px solid var(--border);
   background: var(--background);
   padding-block: .5rem;
-  padding-inline: max(var(--content-padding), calc((100% - var(--content-max)) / 2));
+  padding-inline: var(--content-padding);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -144,6 +144,7 @@ h1 + p {
   align-items: center;
   gap: 1rem;
   display: flex;
+  margin-left: auto;
 
   a {
     text-decoration: none;
@@ -269,10 +270,11 @@ button {
 }
 
 /* Features Section */
-main > section:nth-child(2) {
-  padding-inline: max(var(--content-padding), calc((100% - var(--content-max)) / 2));
+main > section.features {
+  padding-inline: max(var(--content-padding), calc((100% - 1000px) / 2));
   background-color: var(--background);
   padding-top: 2rem;
+  padding-bottom: 3rem;
 
   & > header {
     display: flex;
@@ -297,14 +299,14 @@ main > section:nth-child(2) {
   }
 }
 
-main > section:nth-child(2) h2 {
+main > section.features h2 {
   font-size: 1.875rem;
   font-weight: 700;
   color: var(--text-primary);
   margin-bottom: 1rem;
 }
 
-main > section:nth-child(2) > div > div:first-child > p {
+main > section.features > div > div:first-child > p {
   font-size: 1.125rem;
   color: var(--text-muted);
   max-width: 42rem;
@@ -312,11 +314,27 @@ main > section:nth-child(2) > div > div:first-child > p {
 }
 
 /* Grid de Features */
-main > section:nth-child(2) footer {
+main > section.features footer {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   text-align: center;
+}
+
+main > section.features footer article {
+  margin-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  main > section.features footer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  main > section.features footer {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Feature Cards */
@@ -444,4 +462,9 @@ article {
     background: #4caf50;
     pointer-events: none;
   }
+}
+
+.nav-link-active {
+  color: var(--primary-light);
+  pointer-events: none;
 }

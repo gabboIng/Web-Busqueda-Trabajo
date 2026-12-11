@@ -50,7 +50,7 @@ const handleSearch = (event) =>{
         </form>
         </section>
 
-        <section>
+        <section className="features">
 
         <header>
             <h2>¿Por qué DevJobs?</h2>

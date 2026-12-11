@@ -1,4 +1,5 @@
 import { Link } from "./link"
+import { NavLink } from "react-router"
 
 function Header(){
     return <header className="site-header">
@@ -15,8 +16,9 @@ function Header(){
     </Link>
 
     <nav> 
+      <NavLink className={({isActive}) => isActive ? 'nav-link-active' : ''}
+       to="/search">Empleos</NavLink>
       
-      <Link href="/search">Empleos</Link>
       <Link href="/contact">Contactanos</Link>
      
     </nav>
