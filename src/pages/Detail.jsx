@@ -3,11 +3,19 @@ import { useParams, useNavigate } from 'react-router'
 import snarkdown from 'snarkdown'
 import styles from './Detail.module.css'
 import { CompanyIcon, LocationIcon, SalaryIcon } from '../components/icons'
+import { useAuth } from '../context/AuthContext'
+
+export function JobDetailPage(){
+  const {isLogin} = useAuth()
+
+  return <div>{isLogin ? <ApplyButton /> : <p>Inicia sesión para aplicar</p>}</div>
+}
 
 const toArray = (value) => {
   if (!value) return []
   return Array.isArray(value) ? value : [value]
 }
+
 
 const JobSection = ({ title, content }) => {
   if (!content) return null

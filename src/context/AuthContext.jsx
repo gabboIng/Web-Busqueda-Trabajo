@@ -2,6 +2,14 @@ import { createContext, useState } from "react";
 
 export const AuthContext = createContext()
 
+export function useAuth() {
+  const context = useContext(AuthContext)
+  if (context === undefined) {
+    throw new Error('useAuth debe usarse dentro de un AuthProvider')
+  }
+  return context
+}
+
 export function AuthProvider ({children}){
     const [isLoggedIn, setIsLoggedIn]  = useState(false)
 

@@ -1,10 +1,10 @@
 import { Link } from "./link"
 import { useContext } from "react"
-import { AuthContext, AuthProvider } from "../context/AuthContext"
+import { AuthContext, AuthProvider,useAuth } from "../context/AuthContext"
 import { NavLink } from "react-router"
 
 function Header(){
-    const {isLoggedIn, login , logout} = useContext(AuthContext)
+    const {isLoggedIn, login , logout} = useAuth()
     return <header className="site-header">
     <Link href="/" style={{textDecoration:'none'}}>
       <h1 style={{color:'white'}}>
