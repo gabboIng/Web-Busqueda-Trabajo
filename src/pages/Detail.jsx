@@ -3,13 +3,7 @@ import { useParams, useNavigate } from 'react-router'
 import snarkdown from 'snarkdown'
 import styles from './Detail.module.css'
 import { CompanyIcon, LocationIcon, SalaryIcon } from '../components/icons'
-import { useAuth } from '../context/AuthContext'
-
-export function JobDetailPage(){
-  const {isLogin} = useAuth()
-
-  return <div>{isLogin ? <ApplyButton /> : <p>Inicia sesión para aplicar</p>}</div>
-}
+import { useAuth } from '../context/authContext'
 
 const toArray = (value) => {
   if (!value) return []
@@ -34,6 +28,7 @@ const JobSection = ({ title, content }) => {
 const JobsDetail = () => {
   const { id: jobId } = useParams()
   const navigate = useNavigate()
+  const { isLoggedIn } = useAuth()
   const [job, setJob] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -160,13 +155,17 @@ const JobsDetail = () => {
             )}
           </div>
 
-          <button
-            type="button"
-            className={styles.applyButton}
-            aria-label={`Aplicar a ${job.titulo}`}
-          >
-            Aplicar ahora
-          </button>
+          {isLoggedIn ? (
+            <button
+              type="button"
+              className={styles.applyButton}
+              aria-label={`Aplicar a ${job.titulo}`}
+            >
+              Aplicar ahora
+            </button>
+          ) : (
+            <p className={styles.authNotice}>Inicia sesión para aplicar a esta oferta.</p>
+          )}
         </header>
 
         <JobSection
@@ -178,13 +177,17 @@ const JobsDetail = () => {
         <JobSection title="Acerca de la empresa" content={job.content?.about} />
 
         <footer className={styles.actions}>
-          <button
-            type="button"
-            className={styles.applyButton}
-            aria-label={`Aplicar a ${job.titulo}`}
-          >
-            Aplicar ahora
-          </button>
+          {isLoggedIn ? (
+            <button
+              type="button"
+              className={styles.applyButton}
+              aria-label={`Aplicar a ${job.titulo}`}
+            >
+              Aplicar ahora
+            </button>
+          ) : (
+            <p className={styles.authNotice}>Inicia sesión para aplicar a esta oferta.</p>
+          )}
         </footer>
       </div>
     </div>

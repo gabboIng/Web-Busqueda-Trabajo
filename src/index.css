@@ -116,6 +116,7 @@ h1 + p {
   gap: 1rem;
   display: flex;
   margin-left: auto;
+  flex-wrap: wrap;
 
   a {
     text-decoration: none;
@@ -158,22 +159,47 @@ h1 + p {
     font-size: 0.9rem;
   }
 
-  .site-header > div {
+  .site-header-actions devjobs-avatar {
     display: none;
+  }
+
+  .site-header-actions {
+    margin-left: 0;
+  }
+
+  .auth-button {
+    padding: 0.45rem 0.75rem;
+    font-size: 0.8rem;
   }
 }
 
-/* Botones del Header */
-.site-header div a {
-  padding: 0.5rem 1rem;
+.site-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.auth-button {
+  padding: 0.5rem 0.875rem;
   border-radius: 0.5rem;
-  background-color: #334155;
+  background-color: var(--primary-hover);
   color: var(--text-primary);
-  display: inline-block;
+  border: 1px solid transparent;
   font-size: 0.875rem;
-  font-weight: 700;
-  text-decoration: none;
-  /* TODO */
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+
+.auth-button:hover {
+  background-color: var(--primary-dark);
+}
+
+.auth-button:focus-visible {
+  outline: 2px solid var(--primary-light);
+  outline-offset: 2px;
 }
 
 /* Hero */
