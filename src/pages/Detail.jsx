@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router'
 import snarkdown from 'snarkdown'
 import styles from './Detail.module.css'
 import { CompanyIcon, LocationIcon, SalaryIcon } from '../components/icons'
-import { useAuth } from '../context/authContext'
+import { useAuthStore } from '../store/authStore'
 
 const toArray = (value) => {
   if (!value) return []
@@ -25,10 +25,27 @@ const JobSection = ({ title, content }) => {
   )
 }
 
+function ApplyAction({ jobTitle }) {
+  const isLoggedIn = useAuthStore((state) => state.isLoggedIn)
+
+  if (!isLoggedIn) {
+    return <p className={styles.authNotice}>Inicia sesión para aplicar a esta oferta.</p>
+  }
+
+  return (
+    <button
+      type="button"
+      className={styles.applyButton}
+      aria-label={`Aplicar a ${jobTitle}`}
+    >
+      Aplicar ahora
+    </button>
+  )
+}
+
 const JobsDetail = () => {
   const { id: jobId } = useParams()
   const navigate = useNavigate()
-  const { isLoggedIn } = useAuth()
   const [job, setJob] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -155,17 +172,7 @@ const JobsDetail = () => {
             )}
           </div>
 
-          {isLoggedIn ? (
-            <button
-              type="button"
-              className={styles.applyButton}
-              aria-label={`Aplicar a ${job.titulo}`}
-            >
-              Aplicar ahora
-            </button>
-          ) : (
-            <p className={styles.authNotice}>Inicia sesión para aplicar a esta oferta.</p>
-          )}
+          <ApplyAction jobTitle={job.titulo} />
         </header>
 
         <JobSection
@@ -177,17 +184,7 @@ const JobsDetail = () => {
         <JobSection title="Acerca de la empresa" content={job.content?.about} />
 
         <footer className={styles.actions}>
-          {isLoggedIn ? (
-            <button
-              type="button"
-              className={styles.applyButton}
-              aria-label={`Aplicar a ${job.titulo}`}
-            >
-              Aplicar ahora
-            </button>
-          ) : (
-            <p className={styles.authNotice}>Inicia sesión para aplicar a esta oferta.</p>
-          )}
+          <ApplyAction jobTitle={job.titulo} />
         </footer>
       </div>
     </div>
